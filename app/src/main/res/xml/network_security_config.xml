@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Media Studio normally runs behind HTTPS (media.ai.471ah.com). Plain HTTP is allowed so the app can reach the
+     pod directly on a LAN or through a port-forward; user-installed CAs are trusted for a private ACME/step-ca. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
