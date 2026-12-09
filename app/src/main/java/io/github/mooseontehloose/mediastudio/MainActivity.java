@@ -26,6 +26,7 @@ public class MainActivity extends Base {
 
     /** A picture chosen as input from a result (JobActivity "Edit this picture"), picked up on resume. */
     static JSONObject pendingInput;
+    private static boolean autoChecked;
 
     // Server state shared by the panels.
     JSONArray catalogue = new JSONArray(), sizes = new JSONArray(), deployments = new JSONArray(), jobs = new JSONArray();
@@ -43,6 +44,7 @@ public class MainActivity extends Base {
     private boolean resumed, polling;
     private long lastTouch;
     private Uri sharedImage;
+    private UpdateCheck updates;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -71,6 +73,11 @@ public class MainActivity extends Base {
             return true;
         }, x -> toLogin()));
         top.addView(out);
+        Button more = new Button(this, null, 0, android.R.style.Widget_DeviceDefault_Button_Borderless);
+        more.setText("⋮");
+        more.setContentDescription("More options");
+        more.setOnClickListener(this::showMenu);
+        top.addView(more, new LinearLayout.LayoutParams(Ui.dp(this, 48), ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(top);
 
         FrameLayout content = new FrameLayout(this);
@@ -96,6 +103,24 @@ public class MainActivity extends Base {
         tab = b != null ? b.getInt("tab", 0) : 0;
         showTab(tab);
         handleShare(getIntent());
+        updates = new UpdateCheck(this);
+        if (!autoChecked) {            // once per app start; checkIfDue itself waits a day between checks
+            autoChecked = true;
+            updates.checkIfDue();
+        }
+    }
+
+    private void showMenu(View anchor) {
+        android.widget.PopupMenu m = new android.widget.PopupMenu(this, anchor);
+        m.getMenu().add(0, 1, 0, "Check for updates");
+        m.getMenu().add(0, 2, 1, "Check for updates daily").setCheckable(true).setChecked(updates.automatic());
+        m.getMenu().add(0, 3, 2, "Media Studio " + updates.currentVersion).setEnabled(false);
+        m.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 1) updates.checkNow();
+            else if (item.getItemId() == 2) updates.setAutomatic(!updates.automatic());
+            return true;
+        });
+        m.show();
     }
 
     @Override

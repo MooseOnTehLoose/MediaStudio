@@ -29,6 +29,10 @@ limits, queue sizes, the Settings tab) applies unchanged.
   card holds what. Administrators can deploy on a card or in a two-GPU mode, remove, read the engine log and clear a
   download-integrity block. As on the web, the LLMs must be off the card first (`CARD-SWITCHING.md`).
 
+- **Updates**: once a day (switch off under ⋮) the app asks GitHub's public releases API whether a newer release of
+  this repository exists, pre-releases included, and offers to download its APK. Nothing about the phone, the user or
+  the Media Studio server is sent. "Check for updates" under ⋮ checks at once.
+
 Not in the app (use the web UI): user accounts, Settings, Hugging Face tokens, security alerts.
 
 ## Build
